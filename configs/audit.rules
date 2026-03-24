@@ -1,0 +1,100 @@
+# Audit Rules Configuration
+# Reference file showing CIS Benchmark rules
+# See /etc/audit/rules.d/99-hardening.rules for actual config
+
+# ==============================================================
+# Settings
+# ==============================================================
+
+# Remove any existing rules
+-D
+
+# Buffer Size (Number of buffers for audit records)
+-b 8192
+
+# Failure Mode
+# 0 = silent, 1 = print warnings, 2 = panic
+-f 2
+
+# ==============================================================
+# System call auditing
+# ==============================================================
+
+# Network connections
+-a always,exit -F arch=b64 -S addrinfo,bind,connect,setsockopt -F a0 -S socket -k network_connections
+
+# Execution
+-a always,exit -F arch=b64 -S execve -k exec
+
+# ==============================================================
+# User, group, password modifications
+# ==============================================================
+
+# /etc/group
+-a always,exit -F path=/etc/group -F perm=wa -F auid>=1000 -F auid!=4294967295 -k identity
+
+# /etc/passwd
+-a always,exit -F path=/etc/passwd -F perm=wa -F auid>=1000 -F auid!=4294967295 -k identity
+
+# /etc/gshadow
+-a always,exit -F path=/etc/gshadow -F perm=wa -F auid>=1000 -F auid!=4294967295 -k identity
+
+# /etc/shadow
+-a always,exit -F path=/etc/shadow -F perm=wa -F auid>=1000 -F auid!=4294967295 -k identity
+
+# ==============================================================
+# Login and logoff events
+# ==============================================================
+
+# /var/log/faillog
+-a always,exit -F path=/var/log/faillog -F perm=wa -F auid>=1000 -F auid!=4294967295 -k logins
+
+# /var/log/lastlog
+-a always,exit -F path=/var/log/lastlog -F perm=wa -F auid>=1000 -F auid!=4294967295 -k logins
+
+# /var/log/tallylog
+-a always,exit -F path=/var/log/tallylog -F perm=wa -F auid>=1000 -F auid!=4294967295 -k logins
+
+# ==============================================================
+# Session initiation
+# ==============================================================
+
+# /var/run/utmp
+-w /var/run/utmp -p wa -k session
+
+# /var/log/wtmp
+-w /var/log/wtmp -p wa -k logins
+
+# /var/log/btmp
+-w /var/log/btmp -p wa -k logins
+
+# ==============================================================
+# Permissions modifications
+# ==============================================================
+
+# chmod, fchmod, fchmodat
+-a always,exit -F arch=b64 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=4294967295 -k perm_mod
+
+# chown, fchown, fchownat, lchown
+-a always,exit -F arch=b64 -S chown,fchown,fchownat,lchown -F auid>=1000 -F auid!=4294967295 -k perm_mod
+
+# setxattr operations
+-a always,exit -F arch=b64 -S setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr -F auid>=1000 -F auid!=4294967295 -k perm_mod
+
+# ==============================================================
+# Sudoers
+# ==============================================================
+
+# /etc/sudoers
+-w /etc/sudoers -p wa -k scope
+
+# /etc/sudoers.d/
+-w /etc/sudoers.d/ -p wa -k scope
+
+# ==============================================================
+# Immutable Mode
+# ==============================================================
+
+# Make configuration immutable
+# Comment this out if need to modify rules
+-e 2

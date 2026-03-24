@@ -1,0 +1,60 @@
+# This is the ssh server system-wide configuration file.
+# See sshd_config(5) for more information.
+# Hardened version - Focus on security over compatibility
+
+# Network
+Port 22
+AddressFamily inet
+ListenAddress 0.0.0.0
+
+# HostKeys
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+# Authentication
+PubkeyAuthentication yes
+AuthorizedKeysFile      .ssh/authorized_keys .ssh/authorized_keys2
+AuthorizedKeysCommand /usr/bin/sss_authorized_keys
+AuthorizedKeysCommandUser nobody
+
+# Disable password authentication
+PasswordAuthentication no
+PermitEmptyPasswords no
+PubkeyAcceptedKeyTypes ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+
+# Kerberos e GSSAPI
+KerberosAuthentication no
+GSSAPIAuthentication no
+UsePAM yes
+
+# Security options
+PermitRootLogin no
+ChallengeResponseAuthentication no
+UsePAM yes
+X11Forwarding no
+X11UseLocalhost yes
+PermitUserEnvironment no
+Compression delayed
+AllowAgentForwarding no
+AllowTcpForwarding no
+GatewayPorts no
+PermitTunnel no
+ClientAliveInterval 300
+ClientAliveCountMax 2
+VersionAddendum none
+
+# Logging
+SyslogFacility AUTH
+LogLevel VERBOSE
+
+# Hardened cipher suites and MACs
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512
+
+# Match blocks
+Match User anoncvs
+        X11Forwarding no
+        AllowTcpForwarding no
+        PermitTTY no
+        ForceCommand cvs server

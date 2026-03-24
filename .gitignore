@@ -1,0 +1,26 @@
+# Backups
+*.backup
+*.bak
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Sensitive files (don't commit these)
+.env
+.env.local
+*.key
+*.pem
+secrets/
